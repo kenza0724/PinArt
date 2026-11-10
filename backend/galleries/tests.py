@@ -30,10 +30,11 @@ class GalleryApiTests(APITestCase):
         self.assertEqual(response.data[0]['name'], 'Initial Gallery')
 
     def test_create_gallery(self):
+        self.client.force_authenticate(user=self.user)
+
         response = self.client.post(
             reverse('gallery-list-create'),
             {
-                'owner': self.user.id,
                 'name': 'New Gallery',
                 'description': 'Created in a test',
             },
@@ -44,6 +45,7 @@ class GalleryApiTests(APITestCase):
         self.assertEqual(Gallery.objects.count(), 2)
 
     def test_update_gallery(self):
+        self.client.force_authenticate(user=self.user)
         response = self.client.patch(
             reverse('gallery-detail', args=[self.gallery.id]),
             {'name': 'Renamed Gallery'},
@@ -55,6 +57,7 @@ class GalleryApiTests(APITestCase):
         self.assertEqual(self.gallery.name, 'Renamed Gallery')
 
     def test_delete_gallery(self):
+        self.client.force_authenticate(user=self.user)
         response = self.client.delete(
             reverse('gallery-detail', args=[self.gallery.id]),
         )
@@ -63,3 +66,19 @@ class GalleryApiTests(APITestCase):
         self.assertFalse(
             Gallery.objects.filter(id=self.gallery.id).exists()
         )
+
+    def test_other_user_cannot_update_gallery(self):
+        other_user = User.objects.create_user(
+            username="other-user",
+            email="other@example.com",
+            password="test-password",
+        )
+
+        self.client.force_authenticate(user=other_user)
+
+        response = self.client.patch(
+                reverse("gallery-detail", args=[self.gallery.id]),
+                {"name": "Unauthorized Rename"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

@@ -5,12 +5,15 @@ import { mockArtworks } from "@/data/mockArtworks";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import EditGallery from "@/components/gallery/EditGallery"
+import { useAuth } from "@/contexts/AuthContext";
 
 function GalleryDetailPage() {
     const { galleryId } = useParams()
     const { galleries, deleteGallery, updateGallery, updating } = useGalleries()
     const navigate = useNavigate()
     const gallery = galleries.find((item) => item.id === galleryId)
+    const { user, loading: authLoading } = useAuth()
+    const isOwner = !authLoading && user?.id === gallery?.ownerId;
 
     if (!gallery) {
         return (
@@ -66,7 +69,7 @@ function GalleryDetailPage() {
                     </p>
                 </div>
 
-                <div className="flex gap-2">
+            { isOwner &&  ( <div className="flex gap-2">
                 <EditGallery
                     gallery={gallery}
                     onUpdate={updateGallery}
@@ -77,7 +80,7 @@ function GalleryDetailPage() {
                     <Trash2 aria-hidden="true" />
                     Delete gallery
                 </Button>
-                </div>
+                </div>)}
             </div>
 
             {galleryArtworks.length > 0 ? (

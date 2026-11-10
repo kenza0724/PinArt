@@ -2,6 +2,19 @@
 
 All notable changes to PinArt are documented in this file.
 
+## v0.6.0 - 2026-11-10
+
+### Added
+
+- Added user registration, login, logout, and current-user APIs
+- Added session-based authentication with CSRF protection
+- Added frontend `AuthContext` for authentication state
+- Added login and registration pages
+- Added authenticated gallery ownership
+- Added backend permissions so only owners can edit or delete galleries
+- Added owner-aware visibility for gallery actions
+- Added shared frontend API request handling for cookies and CSRF tokens
+
 ## v0.5.0 - 2026-10-16
 
 ### Added

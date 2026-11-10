@@ -33,8 +33,21 @@ SECRET_KEY = 'django-insecure-s(iqafu+pdwtiyxsd**oh3%fa*9!1xz(8)%)+jhyirso(p&_r_
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+csrf_trusted_origins = os.getenv(
+    "PINART_CSRF_TRUSTED_ORIGINS",
+    "",
+)
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in csrf_trusted_origins.split(",")
+    if origin.strip()
+]
+
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+]
 
 # Application definition
 

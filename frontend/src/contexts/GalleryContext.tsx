@@ -47,10 +47,7 @@ export function GalleryProvider({ children }: { children: ReactNode }) {
 
   const createMutation = useMutation({
     mutationFn: (gallery: GalleryFormData) =>
-      createGalleryRequest({
-        owner: 1,
-        ...gallery,
-      }),
+      createGalleryRequest(gallery),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["galleries"],

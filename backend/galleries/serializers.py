@@ -21,6 +21,7 @@ class GallerySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             'id',
+            'owner',
             'owner_username',
             'created_at',
             'updated_at',
