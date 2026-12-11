@@ -1,8 +1,8 @@
 from django.urls import path
 
-from .views import ArtworkDetailView, ArtworkListView
+from .views import ArtworkDetailView, ArtworkListCreateView
 
 urlpatterns = [
-    path('', ArtworkListView.as_view(), name='artwork-list'),
+    path('', ArtworkListCreateView.as_view(), name='artwork-list'),
     path('<int:pk>/', ArtworkDetailView.as_view(), name='artwork-detail')
 ]

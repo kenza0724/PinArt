@@ -6,6 +6,7 @@ interface GalleryApiResponse {
   owner: number
   name: string
   description: string
+  artwork_count: number
   owner_username: string
 }
 
@@ -29,7 +30,7 @@ export async function getGalleries(): Promise<Gallery[]>{
         ownerId: gallery.owner,
         name: gallery.name,
         description: gallery.description,
-        artworkCount: 0,
+        artworkCount: gallery.artwork_count,
         artworkIds: [],
     }));
 }
@@ -48,7 +49,7 @@ export async function createGallery(data: CreateGalleryData): Promise<Gallery>{
         name: createdGallery.name,
         ownerId: createdGallery.owner,
         description: createdGallery.description,
-        artworkCount: 0,
+        artworkCount: createdGallery.artwork_count,
         artworkIds: [],
     }
 }
@@ -73,7 +74,7 @@ export async function updateGallery(id: string, data: UpdateGalleryData): Promis
         name: updatedGallery.name,
         ownerId: updatedGallery.owner,
         description: updatedGallery.description,
-        artworkCount: 0,
+        artworkCount: updatedGallery.artwork_count,
         artworkIds: [],
     }
 }

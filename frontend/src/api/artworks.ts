@@ -1,4 +1,5 @@
 import type { Artwork } from "@/types/artwork"
+import { apiRequest } from "./client";
 
 interface ArtworkApiResponse {
   id: number
@@ -6,6 +7,12 @@ interface ArtworkApiResponse {
   description: string
   image_url: string
   owner_username: string
+}
+
+interface CreateArtworkData {
+    title: string;
+    description: string;
+    image: File;
 }
 
 export async function getArtworks() : Promise<Artwork[]>{
@@ -38,6 +45,33 @@ export async function getArtwork(id : string) : Promise<Artwork>{
     const artwork: ArtworkApiResponse = await response.json()
 
     return {
+        id: String(artwork.id),
+        title: artwork.title,
+        artistName: artwork.owner_username,
+        description: artwork.description,
+        imageUrl: artwork.image_url,
+        altText: artwork.title,
+    }
+}
+
+export async function createArtwork(
+    data: CreateArtworkData,
+) : Promise<Artwork> {
+    const formData = new FormData();
+
+    formData.append("title", data.title);
+    formData.append("description", data.description);
+    formData.append("image", data.image)
+
+    const artwork = await apiRequest<ArtworkApiResponse>(
+        "/api/artworks/",
+        {
+            method: "POST",
+            body: formData,
+        },
+    );
+
+     return {
         id: String(artwork.id),
         title: artwork.title,
         artistName: artwork.owner_username,

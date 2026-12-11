@@ -9,8 +9,11 @@ import ArtworkDetailPage from "@/pages/ArtworkDetailPage";
 import GalleryDetailPage from "@/pages/GalleryDetailPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 function App() {
+
+
   return (
     <Routes>
       <Route path="login" element={<LoginPage />} />
@@ -19,9 +22,11 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="explore" element={<ExplorePage />} />
         <Route path="galleries" element={<GalleriesPage />} />
-        <Route path="upload" element={<UploadPage />} />
         <Route path="artworks/:artworkId" element={<ArtworkDetailPage />} />
         <Route path="galleries/:galleryId" element={<GalleryDetailPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="upload" element={<UploadPage />} />
+        </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

@@ -5,9 +5,15 @@ from .models import Gallery
 from .permissions import IsOwnerOrReadOnly
 from .serializers import GallerySerializer
 
+from django.db.models import Count 
+
 
 class GalleryListCreateView(generics.ListCreateAPIView):
-    queryset = Gallery.objects.select_related('owner').all()
+    queryset = (
+        Gallery.objects
+        .select_related("owner")
+        .annotate(artwork_count=Count("pins"))
+    )
     serializer_class = GallerySerializer
     permission_classes = [
         IsAuthenticatedOrReadOnly,
@@ -19,7 +25,11 @@ class GalleryListCreateView(generics.ListCreateAPIView):
 
 
 class GalleryDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Gallery.objects.select_related('owner').all()
+    queryset = (
+        Gallery.objects
+        .select_related("owner")
+        .annotate(artwork_count=Count("pins"))
+    )
     serializer_class = GallerySerializer
     permission_classes = [
         IsAuthenticatedOrReadOnly,

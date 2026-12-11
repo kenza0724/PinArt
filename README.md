@@ -4,11 +4,11 @@
 
 ## Current Milestone
 
-**v0.5 - TanStack Query server-state management**
+**v0.8 - Artwork pinning**
 
-PinArt is inspired by Pinterest and focuses on discovering artwork, viewing artwork details, and organizing pieces into personal galleries.
+PinArt is inspired by Pinterest and focuses on discovering artwork, viewing artwork details, uploading original work, and organizing pieces into personal galleries.
 
-The project currently has a React frontend connected to a Django REST API backed by a local PostgreSQL database. TanStack Query manages artwork and gallery server state, including caching, loading states, error states, and query invalidation after gallery mutations.
+The project currently has a React frontend connected to a Django REST API backed by a local PostgreSQL database. TanStack Query manages artwork, gallery, authentication, and pin server state, including caching, loading states, error states, and query invalidation after mutations.
 
 ## Features
 
@@ -17,22 +17,30 @@ The project currently has a React frontend connected to a Django REST API backed
 - Responsive Home, Explore, Galleries, and Upload pages
 - Artwork feed loaded from the Django API
 - Artwork detail pages loaded from the Django API
+- User registration, login, logout, and protected actions
 - Gallery list loaded from the Django API
 - Create, edit, and delete gallery functionality
+- Save artwork to a personal gallery
+- View pinned artwork inside a gallery
+- Remove artwork from a gallery
 - Loading, error, and empty states
 - Gallery detail pages
-- Image preview in the Upload Artwork form
+- Artwork uploads with image preview and client-side validation
 - Responsive navigation, dialogs, and dropdown menus
 - TanStack Query for artwork and gallery server-state management
-- Query invalidation after gallery create, edit, and delete operations
+- Query invalidation after gallery, artwork, and pin mutations
 
 ### Backend API
 
 - Custom User model
 - Artwork, Gallery, and Pin database models
 - Django Admin management interface
-- Read-only artwork endpoints
+- Artwork listing, detail, and multipart upload endpoints
 - Gallery CRUD endpoints
+- Session authentication with CSRF protection
+- Gallery ownership and pin permissions
+- Pin creation, deletion, and gallery pin listing endpoints
+- Cloudinary image storage
 - PostgreSQL database configuration
 - Automated API tests for artwork and gallery endpoints
 
@@ -60,6 +68,8 @@ The project currently has a React frontend connected to a Django REST API backed
 - Psycopg
 - python-dotenv
 - Django ORM
+- Cloudinary
+- Pillow
 
 ## Getting Started
 
@@ -80,7 +90,7 @@ cd backend
 Copy-Item .env.example .env
 ```
 
-Open `.env` and replace `replace-with-your-real-password` with your PostgreSQL password. Adjust `POSTGRES_BIN_PATH` if PostgreSQL is installed in a different location.
+Open `.env` and replace the PostgreSQL placeholders with your local database values. Add your Cloudinary cloud name, API key, and API secret. Adjust `POSTGRES_BIN_PATH` if PostgreSQL is installed in a different location.
 
 Then install dependencies and run the backend:
 
@@ -115,6 +125,7 @@ python manage.py check
 - v0.3: PostgreSQL configuration
 - v0.4: Connect React to the backend API
 - v0.5: TanStack Query 
-- v0.6: Authentication and authorization <----
+- v0.6: Authentication and authorization
 - v0.7: Real artwork uploads
 - v0.8: Artwork pinning
+- v0.9: Paginated artwork feed, lazy image loading, and improved feed states

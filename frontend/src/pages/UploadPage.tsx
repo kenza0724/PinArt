@@ -1,14 +1,42 @@
+import { createArtwork } from "@/api/artworks";
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ImagePlus } from "lucide-react"
 import { useState, type ChangeEvent, type FormEvent } from "react"
+import { useNavigate } from "react-router";
+
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
+const allowedImageTypes = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+];
 
 function UploadPage() {
+    const navigate = useNavigate()
+    const queryClient = useQueryClient();
+
+    const [title, setTitle] = useState("");
+    const [description, setDescription] = useState("");
+    const [imageFile, setImageFile] = useState<File | null>(null)
     const [previewUrl, setPreviewUrl] = useState<string | null>(null)
     const [fileName, setFileName] = useState('')
-    const [message, setMessage] = useState('')
+    const [formError, setFormError] = useState<string | null>(null);
+
+    const uploadMutation = useMutation({
+        mutationFn: createArtwork,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ["artworks"],
+            });
+
+            navigate("/explore");
+        }
+    })
 
     function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0]
@@ -17,22 +45,59 @@ function UploadPage() {
             return
         }
 
+        if (!allowedImageTypes.includes(file.type)) {
+            setFormError(
+                "Only JPEG, PNG, and WEBP images are supported.",
+            );
+            return;
+        }
+
+        if (file.size > MAX_IMAGE_SIZE) {
+            setFormError("The image must be smaller than 10 MB.");
+            return;
+        }
+
+        setFormError(null);
+        setImageFile(file);
+        setFileName(file.name);
+
         const reader = new FileReader()
 
         reader.addEventListener('load', () => {
             setPreviewUrl(reader.result as string)
-            setFileName(file.name)
         })
         reader.readAsDataURL(file)
     }
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
 
-        setMessage(
-            'This is a frontend prototype: artwork uploads will be saved when the backend is added.',
-        )
+        setFormError(null);
+
+        if (!imageFile) {
+            setFormError("Please select an image.");
+            return;
+        }
+
+        if (!title.trim()) {
+            setFormError("Please enter a title.");
+            return;
+        }
+
+        try {
+            await uploadMutation.mutateAsync({
+                title: title.trim(),
+                description: description.trim(),
+                image: imageFile,
+            });
+        } catch {
+            setFormError(
+                "Unable to upload artwork. Please try again."
+            )
+        }
     }
+
+
 
     return (
         <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -54,7 +119,7 @@ function UploadPage() {
                                 <ImagePlus className="size-10 text-muted-foreground" aria-hidden="true" />
                                 <span className="mt-3 font-medium">Choose an image</span>
                                 <span className="mt-1 text-sm text-muted-foreground">
-                                    PNG, JPG, or WEBP
+                                    PNG, JPG, or WEBP up to 10 MB
                                 </span>
                             </>
                         )}
@@ -79,6 +144,7 @@ function UploadPage() {
                     <Input
                     id="artwork-title"
                     name="title"
+                    onChange={(event) => setTitle(event.target.value)}
                     placeholder="Give your artwork a title"
                     required
                     />
@@ -89,20 +155,34 @@ function UploadPage() {
                     <Textarea
                         id="artwork-description"
                         name="description"
+                        onChange={(event) =>
+                            setDescription(event.target.value)
+                            }
                         placeholder="Tell viewers a little about this piece"
                         rows={5}
                     />
                 </div>
 
-                <Button type="submit">Upload artwork</Button>
-                {message && (
-                    <p className="text-sm text-muted-foreground" role="status">
-                        {message}
+                {formError && (
+                    <p
+                        className="text-sm text-destructive"
+                        role="alert"
+                    >
+                        {formError}
                     </p>
                 )}
+
+           <Button
+                type="submit"
+                disabled={uploadMutation.isPending}
+                >
+                {uploadMutation.isPending
+                    ? "Uploading..."
+                    : "Upload artwork"}
+            </Button>
             </form>
         </main>
     )
 }
 
-export default UploadPage
+export default UploadPage;

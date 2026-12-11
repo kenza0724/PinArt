@@ -7,6 +7,15 @@ class GallerySerializer(serializers.ModelSerializer):
         source='owner.username',
         read_only=True
     )
+    artwork_count = serializers.SerializerMethodField()
+
+    def get_artwork_count(self, obj):
+        annotated_count = getattr(obj, "artwork_count", None)
+
+        if annotated_count is not None:
+            return annotated_count
+
+        return obj.pins.count()
 
     class Meta:
         model = Gallery
@@ -14,6 +23,7 @@ class GallerySerializer(serializers.ModelSerializer):
             'id',
             'owner',
             'owner_username',
+            'artwork_count',
             'name',
             'description',
             'created_at',
