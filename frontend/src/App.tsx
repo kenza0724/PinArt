@@ -9,6 +9,7 @@ import ArtworkDetailPage from "@/pages/ArtworkDetailPage";
 import GalleryDetailPage from "@/pages/GalleryDetailPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import ProfilePage from "@/pages/ProfilePage";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
         <Route path="galleries/:galleryId" element={<GalleryDetailPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="upload" element={<UploadPage />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />

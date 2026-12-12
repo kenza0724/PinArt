@@ -92,8 +92,10 @@ function AppLayout() {
 
                   {user ? (
                     <>
-                      <DropdownMenuItem disabled>
-                        Profile — coming soon
+                      <DropdownMenuItem
+                        onSelect={() => navigate("/profile")}
+                      >
+                        Profile
                       </DropdownMenuItem>
 
                       <DropdownMenuItem
